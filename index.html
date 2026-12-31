@@ -7,40 +7,101 @@
 <title>Wedding RSVP | Bali, Indonesia</title>
 <style>
   * { box-sizing: border-box; }
-  body { margin: 0; background: var(--background); color: var(--text); font-family: var(--font), system-ui, sans-serif; min-height: 100dvh; transition: background .3s; }
+  body { margin: 0; background: var(--background); color: var(--text); font-family: var(--bodyFont); font-size: var(--textSize); min-height: 100dvh; transition: background .3s; }
   #bar { position: fixed; top: 0; left: 0; height: 4px; background: var(--button); transition: width .3s; }
-  main { min-height: 100dvh; display: flex; }
-  .pane { flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 48px 24px; max-width: 720px; margin: 0 auto; width: 100%; }
-  .media { width: 50%; object-fit: cover; height: 100dvh; position: sticky; top: 0; }
-  h1 { font-weight: 400; font-size: clamp(1.6rem, 4vw, 2.3rem); white-space: pre-line; margin: 0 0 8px; }
+  .pane { min-height: 100dvh; display: flex; flex-direction: column; justify-content: center; padding: 40px 24px; max-width: 720px; margin: 0 auto; }
+  h1 { font-family: var(--headerFont); font-weight: 400; font-size: var(--headerSize); white-space: pre-line; margin: 0 0 8px; }
   h1:focus { outline: none; }
-  p { margin: 0 0 16px; opacity: .75; line-height: 1.5; }
+  p { margin: 0 0 12px; line-height: 1.5; }
   img.picture { max-width: 100%; max-height: 35vh; object-fit: contain; align-self: flex-start; margin-bottom: 16px; }
-  label { display: block; margin: 16px 0 0; font-size: 1.1rem; }
-  label small { display: block; opacity: .7; font-size: .9rem; }
-  input, textarea { width: 100%; font: inherit; font-size: 1.25rem; color: inherit; background: transparent; border: 0; border-bottom: 1px solid #2a222b55; padding: 8px 0; }
-  input:focus, textarea:focus { outline: none; border-bottom: 2px solid var(--button); }
-  .choice { display: block; width: 100%; max-width: 420px; text-align: left; margin-top: 8px; padding: 12px; background: #2a222b0d; color: inherit; border: 1px solid #2a222b55; }
-  .choice[aria-pressed="true"] { border: 2px solid var(--button); }
-  button { font: inherit; font-size: 1.1rem; border-radius: var(--radius); cursor: pointer; }
+  label { display: block; margin: 20px 0 0; font-size: var(--labelSize); }
+  label small { display: block; font-size: .9rem; }
+  .req { color: var(--required); }
+  input, textarea, select { font-family: var(--bodyFont); font-size: var(--textSize); color: inherit; }
+  input, textarea { font-size: var(--inputSize); }
+  input, textarea { width: 100%; background: transparent; border: 0; border-bottom: 1px solid var(--text); padding: 8px 0; }
+  input:focus, textarea:focus { outline: none; border-bottom: 3px solid var(--button); }
+  .phone { display: flex; gap: 12px; align-items: flex-end; }
+  .country { position: relative; flex: none; }
+  .country .trigger { display: flex; align-items: center; gap: 8px; background: none; color: inherit; border: 0; border-bottom: 1px solid var(--text); border-radius: 0; padding: 8px 0; font-size: var(--inputSize); }
+  .country .trigger::after { content: '\25BE'; }
+  .flag { flex: none; width: 32px; height: 24px; border-radius: 3px; background-size: 640px auto; box-shadow: 0 0 0 1px #0002; }
+  .menu { position: fixed; z-index: 10; display: flex; flex-direction: column; width: min(475px, calc(100vw - 48px)); padding: 12px 30px 0; background: var(--background); border: 1px solid #4a658533; border-radius: 10px; box-shadow: 0 6px 24px #0000001f; }
+  .menu[hidden] { display: none; }
+  .searchbar { display: flex; align-items: center; gap: 8px; border-bottom: 2px solid var(--text); }
+  .searchbar input, .searchbar input:focus { border: 0; font-size: 1.5rem; }
+  .searchbar input::placeholder { color: var(--text); opacity: .45; }
+  .list { min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 6px 0 12px; }
+  .menu .option { display: flex; align-items: center; gap: 10px; width: 100%; margin-top: 10px; padding: 14px 16px; background: #4a658514; color: inherit; border: 1px solid #4a658526; font-size: 1.1rem; text-transform: none; text-align: left; }
+  .menu .option[aria-selected="true"], .menu .option.active { border: 2px solid var(--text); }
+  .option .name { flex: 1; }
+  .option .dial { font-size: 1rem; opacity: .75; }
+  .answerbox { margin-top: 16px; }
+  .answerbox textarea, .answerbox textarea:focus { display: block; resize: none; overflow: hidden; font-size: 1.5rem; line-height: 1.4; padding: 0 0 4px; border: 0; border-bottom: 2px solid var(--text); }
+  .answerbox textarea::placeholder { color: var(--text); opacity: .45; }
+  .hint { margin-top: 8px; font-size: .8rem; }
+  .stepper { display: flex; align-items: center; margin-top: 16px; border-bottom: 2px solid var(--text); }
+  .stepper input, .stepper input:focus { border: 0; font-size: 1.5rem; -moz-appearance: textfield; appearance: textfield; }
+  .stepper input::-webkit-inner-spin-button, .stepper input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+  .stepper input::placeholder { color: var(--text); opacity: .45; }
+  .arrows { display: flex; flex-direction: column; }
+  .arrows button { background: none; color: inherit; border: 0; padding: 1px 10px; font-size: .75rem; line-height: 1.3; opacity: .7; }
+  button { font-family: var(--buttonFont); font-size: var(--buttonSize); text-transform: uppercase; border-radius: var(--radius); cursor: pointer; }
+  .choice { display: flex; align-items: center; gap: 10px; width: 100%; max-width: 350px; text-align: left; margin-top: 7px; padding: 12px; background: #4a658514; color: inherit; border: 1px solid #4a658526; border-radius: 10px; font-size: 1.25rem; text-transform: none; }
+  .choice kbd { flex: none; width: 28px; height: 28px; display: grid; place-items: center; background: var(--background); border: 1px solid #4a658566; border-radius: 5px; font: 600 .85rem var(--buttonFont); }
+  .choice[aria-pressed="true"] { border: 2px solid var(--text); padding: 11px; }
+  .choice:hover { background: #4a658524; }
+  .choice:focus-visible { outline: none; box-shadow: 0 0 0 3px #4a658540; }
   .primary { background: var(--button); color: var(--buttonText); border: 0; padding: 12px 32px; font-weight: 600; }
   .back { background: none; border: 0; color: inherit; text-decoration: underline; margin-left: 16px; }
   .row { margin-top: 32px; }
-  .error { color: #b00020; min-height: 1.5em; margin-top: 12px; }
+  .error { color: var(--required); min-height: 1.5em; margin-top: 12px; }
   .trap { position: absolute; left: -9999px; }
-  @media (max-width: 800px) { main.split { flex-direction: column; } .media { width: 100%; height: 40dvh; position: static; } }
+  label { margin-top: 32px; }
+  input, textarea { font-size: 1.5rem; border-bottom-color: #4a658599; }
+  input:focus, textarea:focus { border-bottom: 2px solid var(--text); }
+  input::placeholder, textarea::placeholder { color: var(--text); opacity: .45; }
+  .answerbox { margin-top: 0; }
+  .answerbox textarea { border-bottom: 1px solid #4a658599; padding-top: 8px; }
+  .answerbox textarea:focus { border-bottom: 2px solid var(--text); }
+  .phone { gap: 10px; align-items: stretch; margin-top: 4px; }
+  .country { display: flex; }
+  .country .trigger::after { content: ''; width: 8px; height: 8px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: translateY(-3px) rotate(45deg); margin: 0 4px; }
+  .country .trigger { border-bottom-color: #4a658599; }
+  .date { display: flex; align-items: flex-end; gap: 12px; margin-top: 8px; }
+  .part { width: 72px; font-size: 1rem; }
+  .part.year { width: 144px; }
+  .part input { margin: 14px 0 6px; padding: 4px 0; }
+  .part small { display: block; font-size: .85rem; opacity: .8; }
+  .slash { font-size: 2rem; line-height: 1; padding-bottom: 30px; }
 </style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap">
 </head>
 <body>
 <div id="bar"></div>
 <main id="app"></main>
 <script src="form.js"></script>
+<script src="flags.js"></script>
 <script>
 const app = document.getElementById('app');
-const KEY = 'rsvp-progress';
-const newState = () => ({ id: Date.now().toString(36) + Math.random().toString(36).slice(2), answers: {}, step: -1 });
+const KEY = 'rsvp-progress-v2';
+const names = new Intl.DisplayNames(['en'], { type: 'region' });
+const SPRITE_ORDER = FLAG_CODES.split(' ');
+function flag(code) {
+  const i = SPRITE_ORDER.indexOf(code), n = el('span', { className: 'flag', ariaHidden: 'true' });
+  n.style.backgroundImage = `url(${FLAG_SPRITE})`;
+  n.style.backgroundPosition = `-${(i % 20) * 32}px -${Math.floor(i / 20) * 24}px`;
+  return n;
+}
+const COUNTRIES = 'AF93 AL355 DZ213 AD376 AO244 AR54 AM374 AU61 AT43 AZ994 BH973 BD880 BY375 BE32 BZ501 BJ229 BT975 BO591 BA387 BW267 BR55 BN673 BG359 BF226 BI257 KH855 CM237 CA1 CV238 CF236 TD235 CL56 CN86 CO57 KM269 CG242 CD243 CR506 CI225 HR385 CU53 CY357 CZ420 DK45 DJ253 DM1 DO1 EC593 EG20 SV503 GQ240 ER291 EE372 SZ268 ET251 FJ679 FI358 FR33 GA241 GM220 GE995 DE49 GH233 GR30 GD1 GT502 GN224 GW245 GY592 HT509 HN504 HK852 HU36 IS354 IN91 ID62 IR98 IQ964 IE353 IL972 IT39 JM1 JP81 JO962 KZ7 KE254 KI686 KW965 KG996 LA856 LV371 LB961 LS266 LR231 LY218 LI423 LT370 LU352 MO853 MG261 MW265 MY60 MV960 ML223 MT356 MH692 MR222 MU230 MX52 FM691 MD373 MC377 MN976 ME382 MA212 MZ258 MM95 NA264 NR674 NP977 NL31 NZ64 NI505 NE227 NG234 KP850 MK389 NO47 OM968 PK92 PW680 PS970 PA507 PG675 PY595 PE51 PH63 PL48 PT351 PR1 QA974 RO40 RU7 RW250 KN1 LC1 VC1 WS685 SM378 ST239 SA966 SN221 RS381 SC248 SL232 SG65 SK421 SI386 SB677 SO252 ZA27 KR82 SS211 ES34 LK94 SD249 SR597 SE46 CH41 SY963 TW886 TJ992 TZ255 TH66 TL670 TG228 TO676 TT1 TN216 TR90 TM993 TV688 UG256 UA380 AE971 GB44 US1 UY598 UZ998 VU678 VA39 VE58 VN84 YE967 ZM260 ZW263'.split(' ')
+  .map(x => ({ code: x.slice(0, 2), dial: '+' + x.slice(2), name: names.of(x.slice(0, 2)) }))
+  .sort((a, b) => a.name.localeCompare(b.name));
+const country = id => COUNTRIES.find(c => c.code === (state.answers[id + '_country'] || 'US'));
+let sending = false;
+const newState = () => ({ id: Date.now().toString(36) + Math.random().toString(36).slice(2), answers: {}, step: 0 });
 let state = newState();
 try { state = JSON.parse(localStorage.getItem(KEY)) || state; } catch {}
+if (!FORM.screens[state.step]) state.step = 0;
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {} };
 
 const test = c => {
@@ -54,10 +115,6 @@ const visible = s => !s.showIf || test(s.showIf);
 function applyTheme() {
   const theme = Object.assign({}, FORM.theme, ...FORM.styleRules.filter(r => test(r.when)).map(r => r.theme));
   for (const [k, v] of Object.entries(theme)) document.documentElement.style.setProperty('--' + k, v);
-  let link = document.getElementById('webfont');
-  if (!link) { link = Object.assign(document.createElement('link'), { id: 'webfont', rel: 'stylesheet' }); document.head.append(link); }
-  const href = `https://fonts.googleapis.com/css2?family=${encodeURIComponent(theme.font)}:wght@400;600&display=swap`;
-  if (link.href !== href) link.href = href;
 }
 
 function el(tag, props = {}, ...kids) {
@@ -66,10 +123,119 @@ function el(tag, props = {}, ...kids) {
   return n;
 }
 
-function render() {
+const star = () => el('span', { className: 'req', textContent: ' *', ariaHidden: 'true' });
+const mainControl = box => box.querySelector('[aria-pressed="true"]') || box.querySelector('input:not(.search), textarea, .choice');
+
+// three boxes; the saved answer is YYYY-MM-DD, or 'invalid' while incomplete
+function datePicker(f, set) {
+  const order = f.order === 'DMY' ? ['D', 'M', 'Y'] : ['M', 'D', 'Y'];
+  const info = { D: ['Day', 'DD', 2], M: ['Month', 'MM', 2], Y: ['Year', 'YYYY', 4] };
+  const [y = '', m = '', d = ''] = /^\d{4}-/.test(state.answers[f.id]) ? state.answers[f.id].split('-') : [];
+  const parts = state.answers[f.id + '_parts'] || { Y: y, M: m, D: d };
+  const inputs = [];
+  const root = el('div', { className: 'date' });
+  const update = () => {
+    const { Y, M, D } = parts;
+    state.answers[f.id + '_parts'] = parts;
+    const iso = `${Y}-${M.padStart(2, '0')}-${D.padStart(2, '0')}`;
+    const t = new Date(iso + 'T00:00:00Z');
+    const real = Y.length === 4 && M && D && !isNaN(t) && t.toISOString().slice(0, 10) === iso;
+    set(!(Y || M || D) ? '' : real ? iso : 'invalid');
+  };
+  order.forEach((k, i) => {
+    const [name, hint, length] = info[k];
+    const input = el('input', { id: i ? f.id + '_' + k : f.id, value: parts[k], inputMode: 'numeric', maxLength: length, ariaLabel: `${f.title} ${name}` });
+    input.oninput = () => {
+      input.value = parts[k] = input.value.replace(/\D/g, '');
+      update();
+      if (input.value.length === length) inputs[i + 1]?.focus();
+    };
+    input.onkeydown = e => { if (e.key === 'Backspace' && !input.value && i) { e.preventDefault(); inputs[i - 1].focus(); } };
+    inputs.push(input);
+    if (i) root.append(el('span', { className: 'slash', textContent: '/', ariaHidden: 'true' }));
+    root.append(el('div', { className: 'part' + (k === 'Y' ? ' year' : '') }, el('div', { textContent: name }), input, el('small', { textContent: hint })));
+  });
+  return root;
+}
+
+function countryPicker(f, numberInput) {
+  const trigger = el('button', { type: 'button', className: 'trigger', ariaHasPopup: 'listbox', ariaExpanded: 'false' });
+  const search = el('input', { className: 'search', placeholder: 'Search countries', ariaLabel: 'Search countries', autocomplete: 'off' });
+  const list = el('div', { className: 'list', role: 'listbox' });
+  const glass = el('span', { ariaHidden: 'true' });
+  glass.innerHTML = '<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="8.5" cy="8.5" r="6"/><path d="M13 13l5 5"/></svg>';
+  const menu = el('div', { className: 'menu', hidden: true }, el('div', { className: 'searchbar' }, search, glass), list);
+  const root = el('div', { className: 'country' }, trigger, menu);
+  let rows = [], active = 0;
+
+  const paint = () => {
+    const c = country(f.id);
+    trigger.replaceChildren(flag(c.code));
+    numberInput.placeholder = c.dial === '+1' ? '(201) 555-0123' : 'Phone number';
+    trigger.ariaLabel = `Country code: ${c.name} ${c.dial}`;
+  };
+  const close = () => { menu.hidden = true; trigger.ariaExpanded = 'false'; };
+  const choose = c => { state.answers[f.id + '_country'] = c.code; save(); paint(); close(); numberInput.focus(); };
+  const highlight = i => {
+    rows[active]?.classList.remove('active');
+    active = Math.max(0, Math.min(i, rows.length - 1));
+    rows[active]?.classList.add('active');
+    const row = rows[active];
+    if (!row) return;   // scroll the list only, never the page
+    const r = row.getBoundingClientRect(), l = list.getBoundingClientRect();
+    if (r.top < l.top) list.scrollTop -= l.top - r.top;
+    else if (r.bottom > l.bottom) list.scrollTop += r.bottom - l.bottom;
+  };
+  const fill = () => {
+    const q = search.value.trim().toLowerCase();
+    const found = COUNTRIES.filter(c => c.name.toLowerCase().includes(q) || c.dial.includes(q));
+    rows = found.map(c => el('button', { type: 'button', className: 'option', role: 'option', tabIndex: -1,
+      ariaSelected: String(c.code === country(f.id).code), onclick: () => choose(c) },
+      flag(c.code), el('span', { className: 'name', textContent: c.name }), el('span', { className: 'dial', textContent: c.dial })));
+    list.replaceChildren(...(rows.length ? rows : [el('p', { textContent: 'No matches' })]));
+    active = 0;
+    if (q) highlight(0);
+    return found;
+  };
+  // float over the page: below the button, above it, or over it if the window is short
+  const place = () => {
+    if (menu.hidden) return;
+    const t = trigger.getBoundingClientRect(), gap = 6, edge = 8;
+    const below = innerHeight - t.bottom - gap - edge, above = t.top - gap - edge;
+    const height = Math.min(420, Math.max(below, above) >= 240 ? Math.max(below, above) : innerHeight - 2 * edge);
+    const top = below >= height ? t.bottom + gap : above >= height ? t.top - gap - height : innerHeight - edge - height;
+    menu.style.height = height + 'px';
+    menu.style.top = top + 'px';
+    menu.style.left = Math.max(edge, Math.min(t.left, innerWidth - menu.offsetWidth - edge)) + 'px';
+  };
+  addEventListener('resize', place);
+  addEventListener('scroll', place, { passive: true });
+  trigger.onclick = () => {
+    if (!menu.hidden) return close();
+    menu.hidden = false; trigger.ariaExpanded = 'true'; search.value = '';
+    const i = fill().findIndex(c => c.code === country(f.id).code);
+    place();
+    search.focus({ preventScroll: true });
+    highlight(i);
+    list.scrollTop = rows[i].offsetTop - rows[0].offsetTop - list.clientHeight / 3;
+  };
+  search.oninput = fill;
+  menu.onkeydown = e => {
+    if (e.key === 'Enter' && e.shiftKey) return;   // still submits the page
+    e.stopPropagation();
+    if (e.key === 'ArrowDown') { e.preventDefault(); highlight(active + 1); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); highlight(active - 1); }
+    else if (e.key === 'Enter') { e.preventDefault(); rows[active]?.click(); }
+    else if (e.key === 'Escape') { close(); trigger.focus(); }
+  };
+  root.addEventListener('focusout', e => { if (e.relatedTarget && !root.contains(e.relatedTarget)) close(); });
+  document.addEventListener('pointerdown', e => { if (!root.contains(e.target)) close(); });
+  paint();
+  return root;
+}
+
+function render(focus = true) {
   applyTheme();
-  app.className = '';
-  if (state.step < 0) return welcome();
   const screen = FORM.screens[state.step];
   const shown = FORM.screens.filter(visible);
   document.getElementById('bar').style.width = (100 * shown.indexOf(screen) / shown.length) + '%';
@@ -77,18 +243,23 @@ function render() {
   const error = el('div', { className: 'error', role: 'alert' });
   const form = el('form', { className: 'pane', noValidate: true });
   if (screen.image) form.append(el('img', { className: 'picture', src: screen.image, alt: '' }));
-  const heading = el('h1', { tabIndex: -1, textContent: screen.title });
+  const single = !screen.fields[0].title && screen.fields[0].required;
+  const heading = el('h1', { tabIndex: -1 }, screen.title, single && star());
   form.append(heading);
   if (screen.help) form.append(el('p', { textContent: screen.help }));
-  screen.fields.forEach(f => form.append(field(f, screen)));
+  screen.fields.forEach(f => {
+    const box = el('div', {}, field(f, screen));
+    box.dataset.field = f.id;
+    form.append(box);
+  });
   const trap = el('input', { className: 'trap', name: 'website', tabIndex: -1, autocomplete: 'off' });
-  const last = shown.at(-1) === screen;
-  const next = el('button', { className: 'primary', textContent: last ? 'Submit' : 'OK' });
-  const back = el('button', { type: 'button', className: 'back', textContent: 'Back', onclick: goBack });
+  const next = el('button', { className: 'primary', textContent: shown.at(-1) === screen ? 'Submit' : 'OK' });
+  const back = shown[0] !== screen && el('button', { type: 'button', className: 'back', textContent: 'Back', onclick: goBack });
   form.append(trap, error, el('div', { className: 'row' }, next, back));
-  form.onsubmit = e => { e.preventDefault(); advance(screen, error, next, trap.value); };
+  form.onsubmit = e => { e.preventDefault(); if (!sending) advance(screen, error, next, trap.value); };
   app.replaceChildren(form);
-  (form.querySelector('input:not(.trap), textarea, .choice') || heading).focus();
+  // not on first load, so an embedded form doesn't pull the host page down to it
+  if (focus) (mainControl(form.querySelector('[data-field]')) || heading).focus();
 }
 
 function field(f, screen) {
@@ -98,19 +269,75 @@ function field(f, screen) {
   if (f.type === 'choice') {
     const box = el('div', { role: 'group', ariaLabel: title });
     f.options.forEach((o, i) => box.append(el('button', {
-      type: 'button', className: 'choice', textContent: String.fromCharCode(65 + i) + '   ' + o, ariaPressed: String(value === o),
+      type: 'button', className: 'choice', ariaPressed: String(value === o),
       onclick: e => { set(o); box.querySelectorAll('button').forEach(b => b.ariaPressed = String(b === e.currentTarget)); },
-    })));
+    }, el('kbd', { textContent: String.fromCharCode(65 + i) }), el('span', { textContent: o }))));
     return box;
   }
   const input = el(f.type === 'long' ? 'textarea' : 'input', { id: f.id, value, placeholder: f.placeholder || '', oninput: e => set(e.target.value.trim()) });
   if (f.type !== 'long') input.type = f.type;
   if (f.type === 'number') Object.assign(input, { min: f.min, max: f.max, step: 1 });
-  if (f.type === 'tel') input.autocomplete = 'tel';
   if (f.type === 'email') input.autocomplete = 'email';
-  if (!f.title) { input.ariaLabel = title; return input; }
-  return el('div', {}, el('label', { htmlFor: f.id }, f.title + (f.required ? ' *' : ''), f.help && el('small', { textContent: f.help })), input);
+  input.required = !!f.required;
+  if (f.type === 'text' || f.type === 'email') input.placeholder = f.placeholder || 'Type your answer here...';
+  if (!f.title) input.ariaLabel = title;
+  if (f.type === 'date') return el('div', {}, el('label', { htmlFor: f.id }, f.title, f.required && star()), datePicker(f, set));
+  let control = input;
+  if (f.type === 'long') {
+    input.rows = 1;
+    input.placeholder = 'Type your answer here...';
+    const grow = () => { input.style.height = 'auto'; input.style.height = input.scrollHeight + 'px'; };
+    input.addEventListener('input', grow);
+    requestAnimationFrame(grow);
+    const hint = el('div', { className: 'hint' });
+    hint.innerHTML = '<b>Shift ⇧</b> + <b>Enter ↵</b> to make a line break';
+    control = el('div', { className: 'answerbox' }, input, hint);
+  }
+  if (f.type === 'tel') {
+    input.autocomplete = 'tel-national';
+    control = el('div', { className: 'phone' }, countryPicker(f, input), input);
+  }
+  if (f.type === 'number') {
+    input.placeholder = 'Type your answer here...';
+    const arrow = (symbol, by, label) => el('button', {
+      type: 'button', tabIndex: -1, textContent: symbol, ariaLabel: label,
+      onpointerdown: e => e.preventDefault(),   // keep the cursor in the box
+      onclick: () => {
+        const now = input.value === '' ? f.min - by : Number(input.value);
+        input.value = Math.min(f.max, Math.max(f.min, Math.round(now) + by));
+        set(input.value);
+        input.focus();
+      },
+    });
+    control = el('div', { className: 'stepper' }, input, el('div', { className: 'arrows' }, arrow('▲', 1, 'Increase'), arrow('▼', -1, 'Decrease')));
+  }
+  if (!f.title) return control;
+  return el('div', {}, el('label', { htmlFor: f.id }, f.title, f.required && star(), f.help && el('small', { textContent: f.help })), control);
 }
+
+document.addEventListener('keydown', e => {
+  const form = app.querySelector('form');
+  if (!form || e.isComposing || e.ctrlKey || e.metaKey || e.altKey) return;
+  const t = e.target;
+  if (e.key === 'Enter') {
+    if (e.shiftKey && t.matches('textarea')) return;   // line break
+    if (e.shiftKey) { e.preventDefault(); if (!e.repeat) form.requestSubmit(); return; }
+    if (t.matches('button:not(.choice), #jump')) return;   // OK and Back behave as usual
+    e.preventDefault();
+    if (e.repeat) return;
+    if (t.matches('.choice')) t.click();
+    const boxes = [...form.querySelectorAll('[data-field]')];
+    const here = boxes.findIndex(b => b.contains(t));
+    const inBox = [...(boxes[here]?.querySelectorAll('.date input') || [])];
+    const target = boxes[here + 1];
+    const nextPart = inBox[inBox.indexOf(t) + 1];
+    if (nextPart) return nextPart.focus();
+    if (target) mainControl(target).focus(); else form.requestSubmit();
+  } else if (!t.matches('input, textarea, select') && /^[a-z]$/i.test(e.key)) {
+    const choice = form.querySelectorAll('.choice')[e.key.toLowerCase().charCodeAt(0) - 97];
+    if (choice) { e.preventDefault(); choice.click(); choice.focus(); }
+  }
+});
 
 function problem(f) {
   const v = String(state.answers[f.id] ?? '');
@@ -119,8 +346,9 @@ function problem(f) {
     if (bad) return 'Please check this entry.';
     return f.required ? 'Please fill in all required fields.' : '';
   }
+  if (f.type === 'date' && v === 'invalid') return 'Please enter a complete, real date, or leave it blank.';
   if (f.type === 'email' && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)) return "That email doesn't look right.";
-  if (f.type === 'tel' && v.replace(/\D/g, '').length < 7) return "That phone number doesn't look right.";
+  if (f.type === 'tel' && v.replace(/\D/g, '').length < 6) return "That phone number doesn't look right.";
   if (f.type === 'number' && !(Number.isInteger(+v) && +v >= f.min && +v <= f.max)) return `Enter a whole number from ${f.min} to ${f.max}.`;
   return '';
 }
@@ -132,13 +360,18 @@ async function advance(screen, error, button, trap) {
   const next = FORM.screens.findIndex((s, i) => i > state.step && visible(s));
   if (!ends && next !== -1) { state.step = next; save(); return render(); }
 
+  sending = true;
   button.disabled = true;
   error.textContent = '';
   // Only send answers from screens this person actually went through.
   const path = FORM.screens.slice(0, state.step + 1).filter(visible);
   const data = { submission_id: state.id };
   FORM.screens.flatMap(s => s.fields).forEach(f => data[f.id] = '');
-  path.flatMap(s => s.fields).forEach(f => data[f.id] = state.answers[f.id] ?? '');
+  path.flatMap(s => s.fields).forEach(f => {
+    const v = state.answers[f.id] ?? '';
+    data[f.id] = f.type === 'tel' && v ? country(f.id).dial + ' ' + v : v;
+  });
+  data.attending = ends ? 'no' : 'yes';
   try {
     if (FORM.scriptUrl) {
       const res = await fetch(FORM.scriptUrl, { method: 'POST', body: JSON.stringify({ ...data, website: trap }) });
@@ -147,11 +380,13 @@ async function advance(screen, error, button, trap) {
   } catch {
     error.textContent = "Your RSVP didn't send. Please try again.";
     button.disabled = false;
+    sending = false;
     return;
   }
   try { localStorage.removeItem(KEY); } catch {}
   finish(ends ? screen.ending : 'accepted');
   state = newState();
+  sending = false;
 }
 
 function goBack() {
@@ -160,22 +395,13 @@ function goBack() {
   state.step = i; save(); render();
 }
 
-function welcome() {
-  const w = FORM.welcome;
-  document.getElementById('bar').style.width = '0';
-  app.className = 'split';
-  const video = el('video', { className: 'media', src: w.video, poster: w.poster, autoplay: true, muted: true, loop: true, playsInline: true });
-  const start = el('button', { className: 'primary', textContent: w.button, onclick: () => { state.step = 0; save(); render(); } });
-  app.replaceChildren(video, el('div', { className: 'pane' }, el('h1', { textContent: w.title }), el('p', { textContent: w.help }), el('div', {}, start)));
-}
-
 function finish(name) {
   const e = FORM.endings[name];
   document.getElementById('bar').style.width = '100%';
   app.replaceChildren(el('div', { className: 'pane' }, el('h1', { textContent: e.title }), el('p', { textContent: e.help }),
     !FORM.scriptUrl && el('p', { textContent: 'Preview mode: this response was not saved.' })));
 }
-render();
+render(false);
 </script>
 </body>
 </html>
