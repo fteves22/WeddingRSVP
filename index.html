@@ -98,11 +98,12 @@ const COUNTRIES = 'AF93 AL355 DZ213 AD376 AO244 AR54 AM374 AU61 AT43 AZ994 BH973
   .sort((a, b) => a.name.localeCompare(b.name));
 const country = id => COUNTRIES.find(c => c.code === (state.answers[id + '_country'] || 'US'));
 let sending = false;
+try { localStorage.removeItem(KEY); } catch {}   // clear progress saved by the earlier version
 const newState = () => ({ id: Date.now().toString(36) + Math.random().toString(36).slice(2), answers: {}, step: 0 });
 let state = newState();
-try { state = JSON.parse(localStorage.getItem(KEY)) || state; } catch {}
+try { state = JSON.parse(sessionStorage.getItem(KEY)) || state; } catch {}
 if (!FORM.screens[state.step]) state.step = 0;
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {} };
+const save = () => { try { sessionStorage.setItem(KEY, JSON.stringify(state)); } catch {} };
 
 const test = c => {
   const v = state.answers[c.q];
@@ -383,7 +384,7 @@ async function advance(screen, error, button, trap) {
     sending = false;
     return;
   }
-  try { localStorage.removeItem(KEY); } catch {}
+  try { sessionStorage.removeItem(KEY); } catch {}
   finish(ends ? screen.ending : 'accepted');
   state = newState();
   sending = false;
