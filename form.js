@@ -4,7 +4,7 @@ const guest = (n, word) => ({
   title: 'Guest Information',
   showIf: { q: 'guest_count', gte: n + 1 },   // branching
   fields: [
-    short(`guest${n}_name`, `What's your ${word} guest's name?`, { help: 'Please provide their full name.', required: true }),
+    short(`guest${n}_name`, `What's your ${word} guest's name?`, { required: true }),
     { id: `guest${n}_phone`, type: 'tel', title: "What's their phone number?" },
     { id: `guest${n}_diet`, type: 'long', title: 'Do they have any dietary restrictions or allergies?', required: true },
   ],
@@ -14,19 +14,17 @@ const FORM = {
   // Paste your Apps Script web app URL here. While empty, nothing is sent.
   scriptUrl: 'https://script.google.com/macros/s/AKfycbz-lrJZdAwO7XFn_Z-xR-2JMGppDokr2YnPbAB4LZKGy4ws2qNh5cY1IxYNWM7u2RDs/exec',
 
-  theme: { font: 'Inter', background: '#FAFAFA', text: '#2A222B', button: '#2A222B', buttonText: '#FAFAFA', radius: '6px' },
+  theme: {
+    background: '#F7F3EA', text: '#4A6585', button: '#4A6585', buttonText: '#F7F3EA', required: '#C62828', radius: '6px',
+    headerFont: "'Inter', sans-serif",
+    bodyFont: "'Inter', sans-serif",
+    buttonFont: "'Inter', sans-serif",
+    headerSize: 'clamp(1.6rem, 4vw, 2.3rem)', labelSize: '1.1rem', textSize: '1rem', inputSize: '1.25rem', buttonSize: '1.1rem',
+  },
 
   // Conditional formatting: theme overrides applied when a condition is true. Example:
-  // { when: { q: 'attendance', eq: 'Unfortunately, no.' }, theme: { background: '#EEF1F5' } }
+  // { when: { q: 'attendance', eq: 'Unfortunately, no.' }, theme: { background: '#EEEAE0' } }
   styleRules: [],
-
-  welcome: {
-    title: "You're invited to\nDominic & Dana's\nWedding!",
-    help: 'June 10, 2028 in Bali, Indonesia',
-    button: 'RSVP',
-    video: 'https://videos.pexels.com/video-files/30474698/13058520_1080_1920_60fps.mp4',
-    poster: 'https://images.pexels.com/videos/30474698/aquatic-blue-coastal-deep-sea-30474698.jpeg?auto=compress&cs=tinysrgb&fit=crop&h=1200&w=630',
-  },
 
   // Each screen is one step. Add image: 'images/photo.jpg' to any screen to show a picture.
   screens: [
