@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Wedding RSVP | Bali, Indonesia</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--background); color: var(--text); font-family: var(--font), system-ui, sans-serif; min-height: 100dvh; transition: background .3s; }
+  #bar { position: fixed; top: 0; left: 0; height: 4px; background: var(--button); transition: width .3s; }
+  main { min-height: 100dvh; display: flex; }
+  .pane { flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 48px 24px; max-width: 720px; margin: 0 auto; width: 100%; }
+  .media { width: 50%; object-fit: cover; height: 100dvh; position: sticky; top: 0; }
+  h1 { font-weight: 400; font-size: clamp(1.6rem, 4vw, 2.3rem); white-space: pre-line; margin: 0 0 8px; }
+  h1:focus { outline: none; }
+  p { margin: 0 0 16px; opacity: .75; line-height: 1.5; }
+  img.picture { max-width: 100%; max-height: 35vh; object-fit: contain; align-self: flex-start; margin-bottom: 16px; }
+  label { display: block; margin: 16px 0 0; font-size: 1.1rem; }
+  label small { display: block; opacity: .7; font-size: .9rem; }
+  input, textarea { width: 100%; font: inherit; font-size: 1.25rem; color: inherit; background: transparent; border: 0; border-bottom: 1px solid #2a222b55; padding: 8px 0; }
+  input:focus, textarea:focus { outline: none; border-bottom: 2px solid var(--button); }
+  .choice { display: block; width: 100%; max-width: 420px; text-align: left; margin-top: 8px; padding: 12px; background: #2a222b0d; color: inherit; border: 1px solid #2a222b55; }
+  .choice[aria-pressed="true"] { border: 2px solid var(--button); }
+  button { font: inherit; font-size: 1.1rem; border-radius: var(--radius); cursor: pointer; }
+  .primary { background: var(--button); color: var(--buttonText); border: 0; padding: 12px 32px; font-weight: 600; }
+  .back { background: none; border: 0; color: inherit; text-decoration: underline; margin-left: 16px; }
+  .row { margin-top: 32px; }
+  .error { color: #b00020; min-height: 1.5em; margin-top: 12px; }
+  .trap { position: absolute; left: -9999px; }
+  @media (max-width: 800px) { main.split { flex-direction: column; } .media { width: 100%; height: 40dvh; position: static; } }
+</style>
+</head>
+<body>
+<div id="bar"></div>
+<main id="app"></main>
+<script src="form.js"></script>
+<script>
+const app = document.getElementById('app');
+const KEY = 'rsvp-progress';
+const newState = () => ({ id: Date.now().toString(36) + Math.random().toString(36).slice(2), answers: {}, step: -1 });
+let state = newState();
+try { state = JSON.parse(localStorage.getItem(KEY)) || state; } catch {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {} };
+
+const test = c => {
+  const v = state.answers[c.q];
+  if ('eq' in c) return v === c.eq;
+  if ('gte' in c) return Number(v) >= c.gte;
+  return false;
+};
+const visible = s => !s.showIf || test(s.showIf);
+
+function applyTheme() {
+  const theme = Object.assign({}, FORM.theme, ...FORM.styleRules.filter(r => test(r.when)).map(r => r.theme));
+  for (const [k, v] of Object.entries(theme)) document.documentElement.style.setProperty('--' + k, v);
+  let link = document.getElementById('webfont');
+  if (!link) { link = Object.assign(document.createElement('link'), { id: 'webfont', rel: 'stylesheet' }); document.head.append(link); }
+  const href = `https://fonts.googleapis.com/css2?family=${encodeURIComponent(theme.font)}:wght@400;600&display=swap`;
+  if (link.href !== href) link.href = href;
+}
+
+function el(tag, props = {}, ...kids) {
+  const n = Object.assign(document.createElement(tag), props);
+  n.append(...kids.filter(Boolean));
+  return n;
+}
+
+function render() {
+  applyTheme();
+  app.className = '';
+  if (state.step < 0) return welcome();
+  const screen = FORM.screens[state.step];
+  const shown = FORM.screens.filter(visible);
+  document.getElementById('bar').style.width = (100 * shown.indexOf(screen) / shown.length) + '%';
+
+  const error = el('div', { className: 'error', role: 'alert' });
+  const form = el('form', { className: 'pane', noValidate: true });
+  if (screen.image) form.append(el('img', { className: 'picture', src: screen.image, alt: '' }));
+  const heading = el('h1', { tabIndex: -1, textContent: screen.title });
+  form.append(heading);
+  if (screen.help) form.append(el('p', { textContent: screen.help }));
+  screen.fields.forEach(f => form.append(field(f, screen)));
+  const trap = el('input', { className: 'trap', name: 'website', tabIndex: -1, autocomplete: 'off' });
+  const last = shown.at(-1) === screen;
+  const next = el('button', { className: 'primary', textContent: last ? 'Submit' : 'OK' });
+  const back = el('button', { type: 'button', className: 'back', textContent: 'Back', onclick: goBack });
+  form.append(trap, error, el('div', { className: 'row' }, next, back));
+  form.onsubmit = e => { e.preventDefault(); advance(screen, error, next, trap.value); };
+  app.replaceChildren(form);
+  (form.querySelector('input:not(.trap), textarea, .choice') || heading).focus();
+}
+
+function field(f, screen) {
+  const value = state.answers[f.id] ?? '';
+  const title = f.title || screen.title;
+  const set = v => { state.answers[f.id] = v; save(); applyTheme(); };
+  if (f.type === 'choice') {
+    const box = el('div', { role: 'group', ariaLabel: title });
+    f.options.forEach((o, i) => box.append(el('button', {
+      type: 'button', className: 'choice', textContent: String.fromCharCode(65 + i) + '   ' + o, ariaPressed: String(value === o),
+      onclick: e => { set(o); box.querySelectorAll('button').forEach(b => b.ariaPressed = String(b === e.currentTarget)); },
+    })));
+    return box;
+  }
+  const input = el(f.type === 'long' ? 'textarea' : 'input', { id: f.id, value, placeholder: f.placeholder || '', oninput: e => set(e.target.value.trim()) });
+  if (f.type !== 'long') input.type = f.type;
+  if (f.type === 'number') Object.assign(input, { min: f.min, max: f.max, step: 1 });
+  if (f.type === 'tel') input.autocomplete = 'tel';
+  if (f.type === 'email') input.autocomplete = 'email';
+  if (!f.title) { input.ariaLabel = title; return input; }
+  return el('div', {}, el('label', { htmlFor: f.id }, f.title + (f.required ? ' *' : ''), f.help && el('small', { textContent: f.help })), input);
+}
+
+function problem(f) {
+  const v = String(state.answers[f.id] ?? '');
+  if (!v) {
+    const bad = document.getElementById(f.id)?.validity?.badInput;
+    if (bad) return 'Please check this entry.';
+    return f.required ? 'Please fill in all required fields.' : '';
+  }
+  if (f.type === 'email' && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)) return "That email doesn't look right.";
+  if (f.type === 'tel' && v.replace(/\D/g, '').length < 7) return "That phone number doesn't look right.";
+  if (f.type === 'number' && !(Number.isInteger(+v) && +v >= f.min && +v <= f.max)) return `Enter a whole number from ${f.min} to ${f.max}.`;
+  return '';
+}
+
+async function advance(screen, error, button, trap) {
+  const msg = screen.fields.map(problem).find(Boolean);
+  if (msg) { error.textContent = msg; return; }
+  const ends = screen.endIf && test(screen.endIf);
+  const next = FORM.screens.findIndex((s, i) => i > state.step && visible(s));
+  if (!ends && next !== -1) { state.step = next; save(); return render(); }
+
+  button.disabled = true;
+  error.textContent = '';
+  // Only send answers from screens this person actually went through.
+  const path = FORM.screens.slice(0, state.step + 1).filter(visible);
+  const data = { submission_id: state.id };
+  FORM.screens.flatMap(s => s.fields).forEach(f => data[f.id] = '');
+  path.flatMap(s => s.fields).forEach(f => data[f.id] = state.answers[f.id] ?? '');
+  try {
+    if (FORM.scriptUrl) {
+      const res = await fetch(FORM.scriptUrl, { method: 'POST', body: JSON.stringify({ ...data, website: trap }) });
+      if (!(await res.json()).ok) throw new Error('rejected');
+    } else console.log('Preview mode, nothing sent:', data);
+  } catch {
+    error.textContent = "Your RSVP didn't send. Please try again.";
+    button.disabled = false;
+    return;
+  }
+  try { localStorage.removeItem(KEY); } catch {}
+  finish(ends ? screen.ending : 'accepted');
+  state = newState();
+}
+
+function goBack() {
+  let i = state.step - 1;
+  while (i >= 0 && !visible(FORM.screens[i])) i--;
+  state.step = i; save(); render();
+}
+
+function welcome() {
+  const w = FORM.welcome;
+  document.getElementById('bar').style.width = '0';
+  app.className = 'split';
+  const video = el('video', { className: 'media', src: w.video, poster: w.poster, autoplay: true, muted: true, loop: true, playsInline: true });
+  const start = el('button', { className: 'primary', textContent: w.button, onclick: () => { state.step = 0; save(); render(); } });
+  app.replaceChildren(video, el('div', { className: 'pane' }, el('h1', { textContent: w.title }), el('p', { textContent: w.help }), el('div', {}, start)));
+}
+
+function finish(name) {
+  const e = FORM.endings[name];
+  document.getElementById('bar').style.width = '100%';
+  app.replaceChildren(el('div', { className: 'pane' }, el('h1', { textContent: e.title }), el('p', { textContent: e.help }),
+    !FORM.scriptUrl && el('p', { textContent: 'Preview mode: this response was not saved.' })));
+}
+render();
+</script>
+</body>
+</html>
