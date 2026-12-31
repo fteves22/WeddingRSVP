@@ -80,6 +80,7 @@
 <body>
 <div id="bar"></div>
 <main id="app"></main>
+<script src="https://cdn.jsdelivr.net/npm/libphonenumber-js@1.13.19/bundle/libphonenumber-js.min.js"></script>
 <script src="form.js"></script>
 <script src="flags.js"></script>
 <script>
@@ -159,6 +160,34 @@ function datePicker(f, set) {
   return root;
 }
 
+// (201) 555-0123 and the like; plain digits if the formatting library didn't load
+function formatPhone(raw, c) {
+  let digits = raw.replace(/\D/g, '');
+  if (raw.trim().startsWith('+') && ('+' + digits).startsWith(c.dial)) digits = digits.slice(c.dial.length - 1);
+  if (!window.libphonenumber) return digits;
+  const { AsYouType } = window.libphonenumber;
+  const national = new AsYouType(c.code).input(digits);
+  if (c.dial === '+1' || digits.startsWith('0')) return national;
+  const full = new AsYouType().input(c.dial + digits);
+  return full.startsWith(c.dial) ? full.slice(c.dial.length).trim() : national;
+}
+
+function formatAsTyped(input, id, e) {
+  const count = t => t.replace(/\D/g, '').length;
+  let raw = input.value, before = count(raw.slice(0, input.selectionStart));
+  // deleting a bracket or dash would just bring it back, so delete the digit beside it too
+  if (e?.inputType?.startsWith('delete') && count(raw) === count(state.answers[id] || '')) {
+    const forward = e.inputType === 'deleteContentForward';
+    let n = forward ? before : before - 1;
+    raw = raw.replace(/\d/g, d => (n-- === 0 ? '' : d));
+    if (!forward) before--;
+  }
+  input.value = formatPhone(raw, country(id));
+  let pos = 0;
+  for (let seen = 0; pos < input.value.length && seen < before; pos++) if (/\d/.test(input.value[pos])) seen++;
+  if (document.activeElement === input) input.setSelectionRange(pos, pos);
+}
+
 function countryPicker(f, numberInput) {
   const trigger = el('button', { type: 'button', className: 'trigger', ariaHasPopup: 'listbox', ariaExpanded: 'false' });
   const search = el('input', { className: 'search', placeholder: 'Search countries', ariaLabel: 'Search countries', autocomplete: 'off' });
@@ -176,7 +205,7 @@ function countryPicker(f, numberInput) {
     trigger.ariaLabel = `Country code: ${c.name} ${c.dial}`;
   };
   const close = () => { menu.hidden = true; trigger.ariaExpanded = 'false'; };
-  const choose = c => { state.answers[f.id + '_country'] = c.code; save(); paint(); close(); numberInput.focus(); };
+  const choose = c => { state.answers[f.id + '_country'] = c.code; save(); paint(); numberInput.value = formatPhone(numberInput.value, c); state.answers[f.id] = numberInput.value; save(); close(); numberInput.focus(); };
   const highlight = i => {
     rows[active]?.classList.remove('active');
     active = Math.max(0, Math.min(i, rows.length - 1));
@@ -296,6 +325,7 @@ function field(f, screen) {
   }
   if (f.type === 'tel') {
     input.autocomplete = 'tel-national';
+    input.addEventListener('input', e => { formatAsTyped(input, f.id, e); set(input.value); });
     control = el('div', { className: 'phone' }, countryPicker(f, input), input);
   }
   if (f.type === 'number') {
